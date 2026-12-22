@@ -5,6 +5,10 @@ on:
     branches: [main]
   push:
     branches: [main]
+  # The plugin repositories change without a commit here.
+  schedule:
+    - cron: '37 4 * * 3'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -50,4 +54,6 @@ jobs:
         run: npm install --global @anthropic-ai/claude-code@2.1.309
       - run: just ci
         env:
+          # Read every plugin source, its LIMITS.md and its release. The plugin repositories are public.
+          LIVE_RELEASE_CHECK: required
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

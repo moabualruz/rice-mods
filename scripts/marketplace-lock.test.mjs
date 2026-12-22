@@ -112,6 +112,16 @@ test("offline verification reports its source verification boundary", () => {
   assert.match(result.stdout, /source and LIMITS verification skipped: requires authenticated GitHub access to the plugin repositories/);
 });
 
+test("offline verification is an error in CI, and CI asks for the online one", () => {
+  const root = generated();
+  const result = run(root, "verify", { GITHUB_ACTIONS: "true" });
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /CI must set LIVE_RELEASE_CHECK=required/);
+  assert.equal(run(root, "verify-online", { GITHUB_ACTIONS: "true" }).status, 0);
+  const workflow = readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8");
+  assert.match(workflow, /- run: just ci\n        env:\n(?: {10}.*\n)*? {10}LIVE_RELEASE_CHECK: required\n/);
+});
+
 test("generator refuses unauthenticated access", () => {
   const root = fixture();
   assert.notEqual(run(root, "generate", { UNAUTH: "1" }).status, 0);
