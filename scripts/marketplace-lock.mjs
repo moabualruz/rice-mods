@@ -97,7 +97,12 @@ function main() {
     return;
   }
   const entries = validateMarketplaceLock(marketplace, readme, JSON.parse(readFileSync(path, "utf8")));
-  if (command === "verify") { console.log(skipMessage); return; }
+  if (command === "verify") {
+    // A green CI run must mean that the sources were read.
+    if (process.env.GITHUB_ACTIONS === "true") fail(`${skipMessage}; CI must set LIVE_RELEASE_CHECK=required`);
+    console.log(skipMessage);
+    return;
+  }
   if (!authenticated()) fail("Online verification requires authenticated GitHub access");
   for (const entry of entries) if (verifySource(entry) !== entry.limits) fail(`LIMITS.md blob mismatch: ${entry.repo}`);
   console.log("Verified marketplace sources and LIMITS.md at pinned commits");
